@@ -9,28 +9,43 @@ import {
 import { ErrorText } from '@/components/ui/errorText';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { createFileRoute } from '@tanstack/react-router';
 import { Eye, EyeOff, Users } from 'lucide-react';
 import { useState } from 'react';
 import { useForm, type SubmitHandler } from 'react-hook-form';
 import { toast } from 'sonner';
+import { z } from 'zod';
 
 export const Route = createFileRoute('/signup')({
   component: Signup,
 });
 
-type SignupUser = {
-  firstName: string;
-  lastName?: string;
-  email: string;
-  password: string;
-  confirmPassword: string;
-};
+const signupUserSchema = z
+  .object({
+    firstName: z.string().nonempty('First name is required'),
+    lastName: z.string().optional(),
+    email: z.email('Please enter a valid email'),
+    password: z
+      .string()
+      .nonempty('Password is required')
+      .min(4, 'Password must contain atleast 4 characters'),
+    confirmPassword: z.string().nonempty('Please confirm your password'),
+  })
+  .refine((data) => data.confirmPassword === data.password, {
+    message: 'Passwords must match',
+    path: ['confirmPassword'],
+  });
+
+type SignupUser = z.infer<typeof signupUserSchema>;
 
 function Signup() {
-  const form = useForm<SignupUser>();
+  const form = useForm<SignupUser>({
+    resolver: zodResolver(signupUserSchema),
+  });
   const { register, handleSubmit, formState } = form;
   const { errors, isSubmitting } = formState;
+  console.log(errors);
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -61,12 +76,12 @@ function Signup() {
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="firstName">First name</Label>
+              <Label htmlFor="firstName" aria-required="true">
+                First name
+              </Label>
               <Input
                 id="firstName"
-                {...register('firstName', {
-                  required: 'First name is required',
-                })}
+                {...register('firstName')}
                 aria-invalid={errors.firstName ? 'true' : 'false'}
               />
               {!!errors.firstName && (
@@ -78,27 +93,23 @@ function Signup() {
               <Input id="lastName" {...register('lastName')} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email" aria-required="true">
+                Email
+              </Label>
               <Input
                 id="email"
-                {...register('email', {
-                  required: 'Email is required',
-                })}
+                {...register('email')}
                 aria-invalid={errors.email ? 'true' : 'false'}
               />
               {!!errors.email && <ErrorText>{errors.email.message}</ErrorText>}
             </div>
             <div className="space-y-2 relative">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password" aria-required="true">
+                Password
+              </Label>
               <Input
                 id="password"
-                {...register('password', {
-                  required: 'Password is required',
-                  minLength: {
-                    value: 4,
-                    message: 'Password should contain atleast 4 characters',
-                  },
-                })}
+                {...register('password')}
                 type={showPassword ? 'text' : 'password'}
                 aria-invalid={errors.password ? 'true' : 'false'}
               />
@@ -118,18 +129,12 @@ function Signup() {
               )}
             </div>
             <div className="space-y-2 relative">
-              <Label htmlFor="confirmPassword">Confirm password</Label>
+              <Label htmlFor="confirmPassword" aria-required="true">
+                Confirm password
+              </Label>
               <Input
                 id="confirmPassword"
-                {...register('confirmPassword', {
-                  required: 'Please confirm your password',
-                  validate: (value, signupUser) => {
-                    console.log(value, signupUser);
-                    if (value !== signupUser.password)
-                      return 'Passwords do not match';
-                    return true;
-                  },
-                })}
+                {...register('confirmPassword')}
                 type="password"
                 aria-invalid={errors.confirmPassword ? 'true' : 'false'}
               />
