@@ -1,0 +1,9 @@
+# dependencies
+node_modules/
+# build output
+dist/
+# config files (if you don’t want them formatted)
+*.config.js
+# lockfiles
+pnpm-lock.yaml
+
