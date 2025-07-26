@@ -10,7 +10,7 @@ import { ErrorText } from '@/components/ui/errorText';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { Eye, EyeOff, Users } from 'lucide-react';
 import { useState } from 'react';
 import { useForm, type SubmitHandler } from 'react-hook-form';
@@ -45,7 +45,6 @@ function Signup() {
   });
   const { register, handleSubmit, formState } = form;
   const { errors, isSubmitting } = formState;
-  console.log(errors);
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -162,6 +161,21 @@ function Signup() {
               Create account
             </Button>
           </form>
+
+          <hr className="mt-8 mb-2 mx-auto w-full " />
+
+          {/* Login Link */}
+          <div className="flex justify-center items-center gap-1">
+            <p className="text-sm text-gray-600">{'Alread have an account?'}</p>
+            <Link to="/login">
+              <Button
+                variant="ghost"
+                className="text-slate-900 font-medium p-2"
+              >
+                Sign In
+              </Button>
+            </Link>
+          </div>
         </CardContent>
       </Card>
     </div>
